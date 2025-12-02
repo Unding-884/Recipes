@@ -7,19 +7,18 @@ public class Step
     public StepId Id { get; private set; }
     public RecipeId RecipeId { get; private set; }
     public Recipe? Recipe { get; private set; }
-
     public int StepNumber { get; private set; }
     public string Instruction { get; private set; }
-
     public DateTime CreatedAt { get; private set; }
     public DateTime? UpdatedAt { get; private set; }
 
-    //private Step()
-    //{
-    //    Id = null!;
-    //    RecipeId = null!;
-    //    Instruction = null!;
-    //}
+    // for EF Core
+    private Step()
+    {
+        Id = null!;
+        RecipeId = null!;
+        Instruction = null!;
+    }
 
     private Step(StepId id, RecipeId recipeId, int stepNumber, string instruction)
     {

@@ -7,4 +7,4 @@ public record CreateRecipeDto(
     string Description,
     DifficultyLevel Difficulty,
     int PreparationTime,
-    Guid CategoryId);
+    IReadOnlyList<Guid> Categories);

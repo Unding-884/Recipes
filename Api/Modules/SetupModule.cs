@@ -50,5 +50,6 @@ public static class SetupModule
         services.AddScoped<IRecipesControllerService, RecipesControllerService>();
         services.AddScoped<IIngredientsControllerService, IngredientsControllerService>();
         services.AddScoped<IStepsControllerService, StepsControllerService>();
+        services.AddScoped<IRecipeCommentsControllerService, RecipeCommentsControllerService>();
     }
 }

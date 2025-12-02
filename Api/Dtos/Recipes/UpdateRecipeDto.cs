@@ -1,5 +1,4 @@
 using Domain.Entities;
-using Domain.Ids;
 
 namespace Api.Dtos.Recipes;
 
@@ -9,4 +8,4 @@ public record UpdateRecipeDto(
     string Description,
     DifficultyLevel Difficulty,
     int PreparationTime,
-    CategoryId CategoryId);
+    IReadOnlyList<Guid> Categories);

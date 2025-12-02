@@ -43,7 +43,7 @@ public class RecipesController(
             Description = request.Description,
             Difficulty = request.Difficulty,
             PreparationTime = request.PreparationTime,
-            CategoryId = request.CategoryId
+            Categories = request.Categories
         };
 
         var result = await sender.Send(input, cancellationToken);
@@ -65,7 +65,7 @@ public class RecipesController(
             Description = request.Description,
             Difficulty = request.Difficulty,
             PreparationTime = request.PreparationTime,
-            CategoryId = request.CategoryId
+            Categories = request.Categories
         };
 
         var result = await sender.Send(input, cancellationToken);

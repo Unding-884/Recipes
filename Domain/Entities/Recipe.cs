@@ -8,40 +8,53 @@ public class Recipe
     public string Title { get; private set; }
     public string Description { get; private set; }
     public DifficultyLevel Difficulty { get; private set; }
-    public int PreparationTime { get; private set; } // in minutes
-    public CategoryId CategoryId { get; private set; }
-    public Category? Category { get; private set; }
+    public int PreparationTime { get; private set; }
 
+    public ICollection<CategoryRecipe> Categories { get; private set; } = new List<CategoryRecipe>();
     public ICollection<Ingredient> Ingredients { get; private set; } = new List<Ingredient>();
     public ICollection<Step> Steps { get; private set; } = new List<Step>();
+    public ICollection<RecipeComment> Comments { get; private set; } = new List<RecipeComment>();
 
     public DateTime CreatedAt { get; private set; }
     public DateTime? UpdatedAt { get; private set; }
 
-    private Recipe(RecipeId id, string title, string description, DifficultyLevel difficulty, int preparationTime, CategoryId categoryId)
+    // for EF Core
+    private Recipe()
+    {
+        Id = null!;
+        Title = null!;
+        Description = null!;
+    }
+
+    private Recipe(RecipeId id, string title, string description, DifficultyLevel difficulty, int preparationTime)
     {
         Id = id;
         Title = title;
         Description = description;
         Difficulty = difficulty;
         PreparationTime = preparationTime;
-        CategoryId = categoryId;
         CreatedAt = DateTime.UtcNow;
         UpdatedAt = DateTime.UtcNow;
     }
 
-    public static Recipe New(RecipeId id, string title, string description, DifficultyLevel difficulty, int preparationTime, CategoryId categoryId)
+    public static Recipe New(RecipeId id, string title, string description, DifficultyLevel difficulty, int preparationTime, IReadOnlyList<CategoryRecipe> categories)
     {
-        return new Recipe(id, title, description, difficulty, preparationTime, categoryId);
+        var recipe = new Recipe(id, title, description, difficulty, preparationTime);
+        
+        foreach (var category in categories)
+        {
+            recipe.Categories.Add(category);
+        }
+
+        return recipe;
     }
 
-    public void Update(string title, string description, DifficultyLevel difficulty, int preparationTime, CategoryId categoryId)
+    public void UpdateDetails(string title, string description, DifficultyLevel difficulty, int preparationTime)
     {
         Title = title;
         Description = description;
         Difficulty = difficulty;
         PreparationTime = preparationTime;
-        CategoryId = categoryId;
         UpdatedAt = DateTime.UtcNow;
     }
 }

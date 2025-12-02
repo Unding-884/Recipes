@@ -5,10 +5,13 @@ using Domain.Entities;
 using Domain.Ids;
 using LanguageExt;
 using MediatR;
+using Unit = LanguageExt.Unit;
 
 namespace Application.Handlers;
 
-public class CreateRecipeCommandHandler(IRecipeRepository recipeRepository)
+public class CreateRecipeCommandHandler(
+    IRecipeRepository recipeRepository,
+    ICategoryRepository categoryRepository)
     : IRequestHandler<CreateRecipeCommand, Either<RecipeException, Recipe>>
 {
     public async Task<Either<RecipeException, Recipe>> Handle(
@@ -19,7 +22,25 @@ public class CreateRecipeCommandHandler(IRecipeRepository recipeRepository)
 
         return await existingRecipe.MatchAsync(
             r => Task.FromResult<Either<RecipeException, Recipe>>(new RecipeAlreadyExistException(r.Id)),
-            () => CreateEntity(request, cancellationToken));
+            () => CheckCategories(request.Categories, cancellationToken)
+                .BindAsync(_ => CreateEntity(request, cancellationToken)));
+    }
+
+    private async Task<Either<RecipeException, Unit>> CheckCategories(
+        IReadOnlyList<Guid> categories,
+        CancellationToken cancellationToken)
+    {
+        var entities = await categoryRepository.GetByIdsAsync(
+            categories.Select(x => new CategoryId(x)).ToList(),
+            cancellationToken);
+
+        var missingCategories = categories
+            .Where(x => entities.All(y => y.Id.Value != x))
+            .ToList();
+
+        return missingCategories.Any()
+            ? new RecipeCategoriesNotFoundException(RecipeId.Empty(), missingCategories)
+            : Unit.Default;
     }
 
     private async Task<Either<RecipeException, Recipe>> CreateEntity(
@@ -28,14 +49,20 @@ public class CreateRecipeCommandHandler(IRecipeRepository recipeRepository)
     {
         try
         {
+            var recipeId = RecipeId.New();
+
+            var categories = request.Categories
+                .Select(x => CategoryRecipe.New(new CategoryId(x), recipeId))
+                .ToArray();
+
             var recipe = await recipeRepository.AddAsync(
                 Recipe.New(
-                    RecipeId.New(),
+                    recipeId,
                     request.Title,
                     request.Description,
                     request.Difficulty,
                     request.PreparationTime,
-                    new CategoryId(request.CategoryId)),
+                    categories),
                 cancellationToken);
 
             return recipe;

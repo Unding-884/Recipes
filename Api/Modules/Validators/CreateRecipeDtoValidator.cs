@@ -23,8 +23,10 @@ public class CreateRecipeDtoValidator : AbstractValidator<CreateRecipeDto>
             .GreaterThan(0)
             .WithMessage("Preparation time must be greater than 0.");
 
-        RuleFor(x => x.CategoryId)
+        RuleFor(x => x.Categories)
             .NotEmpty()
-            .WithMessage("Category ID is required.");
+            .WithMessage("At least one category is required.")
+            .Must(categories => categories.All(c => c != Guid.Empty))
+            .WithMessage("All category IDs must be valid.");
     }
 }

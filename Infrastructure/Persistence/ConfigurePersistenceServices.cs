@@ -47,5 +47,13 @@ public static class ConfigurePersistenceServices
         services.AddScoped<StepRepository>();
         services.AddScoped<IStepRepository>(provider => provider.GetRequiredService<StepRepository>());
         services.AddScoped<IStepQueries>(provider => provider.GetRequiredService<StepRepository>());
+
+        services.AddScoped<RecipeCommentRepository>();
+        services.AddScoped<IRecipeCommentRepository>(provider => provider.GetRequiredService<RecipeCommentRepository>());
+        services.AddScoped<IRecipeCommentQueries>(provider => provider.GetRequiredService<RecipeCommentRepository>());
+
+        services.AddScoped<CategoryRecipeRepository>();
+        services.AddScoped<ICategoryRecipeRepository>(provider => provider.GetRequiredService<CategoryRecipeRepository>());
+        services.AddScoped<ICategoryRecipeQueries>(provider => provider.GetRequiredService<CategoryRecipeRepository>());
     }
 }

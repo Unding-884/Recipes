@@ -53,6 +53,25 @@ namespace Infrastructure.Migrations
                     b.ToTable("categories", (string)null);
                 });
 
+            modelBuilder.Entity("Domain.Entities.CategoryRecipe", b =>
+                {
+                    b.Property<Guid>("CategoryId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("category_id");
+
+                    b.Property<Guid>("RecipeId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("recipe_id");
+
+                    b.HasKey("CategoryId", "RecipeId")
+                        .HasName("pk_category_recipes");
+
+                    b.HasIndex("RecipeId")
+                        .HasDatabaseName("ix_category_recipes_recipe_id");
+
+                    b.ToTable("category_recipes", (string)null);
+                });
+
             modelBuilder.Entity("Domain.Entities.Ingredient", b =>
                 {
                     b.Property<Guid>("Id")
@@ -98,10 +117,6 @@ namespace Infrastructure.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("id");
 
-                    b.Property<Guid>("CategoryId")
-                        .HasColumnType("uuid")
-                        .HasColumnName("category_id");
-
                     b.Property<DateTime>("CreatedAt")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("timestamp with time zone")
@@ -134,13 +149,49 @@ namespace Infrastructure.Migrations
                     b.HasKey("Id")
                         .HasName("pk_recipes");
 
-                    b.HasIndex("CategoryId")
-                        .HasDatabaseName("ix_recipes_category_id");
-
                     b.HasIndex("Title")
                         .HasDatabaseName("ix_recipes_title");
 
                     b.ToTable("recipes", (string)null);
+                });
+
+            modelBuilder.Entity("Domain.Entities.RecipeComment", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("Content")
+                        .IsRequired()
+                        .HasColumnType("varchar(1000)")
+                        .HasColumnName("content");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at")
+                        .HasDefaultValueSql("timezone('utc', now())");
+
+                    b.Property<Guid>("RecipeId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("recipe_id");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("title");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.HasKey("Id")
+                        .HasName("pk_recipe_comments");
+
+                    b.HasIndex("RecipeId")
+                        .HasDatabaseName("ix_recipe_comments_recipe_id");
+
+                    b.ToTable("recipe_comments", (string)null);
                 });
 
             modelBuilder.Entity("Domain.Entities.Step", b =>
@@ -182,6 +233,27 @@ namespace Infrastructure.Migrations
                     b.ToTable("steps", (string)null);
                 });
 
+            modelBuilder.Entity("Domain.Entities.CategoryRecipe", b =>
+                {
+                    b.HasOne("Domain.Entities.Category", "Category")
+                        .WithMany("Recipes")
+                        .HasForeignKey("CategoryId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_category_recipes_categories_id");
+
+                    b.HasOne("Domain.Entities.Recipe", "Recipe")
+                        .WithMany("Categories")
+                        .HasForeignKey("RecipeId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_category_recipes_recipes_id");
+
+                    b.Navigation("Category");
+
+                    b.Navigation("Recipe");
+                });
+
             modelBuilder.Entity("Domain.Entities.Ingredient", b =>
                 {
                     b.HasOne("Domain.Entities.Recipe", "Recipe")
@@ -194,16 +266,16 @@ namespace Infrastructure.Migrations
                     b.Navigation("Recipe");
                 });
 
-            modelBuilder.Entity("Domain.Entities.Recipe", b =>
+            modelBuilder.Entity("Domain.Entities.RecipeComment", b =>
                 {
-                    b.HasOne("Domain.Entities.Category", "Category")
-                        .WithMany("Recipes")
-                        .HasForeignKey("CategoryId")
-                        .OnDelete(DeleteBehavior.Restrict)
+                    b.HasOne("Domain.Entities.Recipe", "Recipe")
+                        .WithMany("Comments")
+                        .HasForeignKey("RecipeId")
+                        .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
-                        .HasConstraintName("fk_recipes_categories_category_id");
+                        .HasConstraintName("fk_recipe_comments_recipes_recipe_id");
 
-                    b.Navigation("Category");
+                    b.Navigation("Recipe");
                 });
 
             modelBuilder.Entity("Domain.Entities.Step", b =>
@@ -225,6 +297,10 @@ namespace Infrastructure.Migrations
 
             modelBuilder.Entity("Domain.Entities.Recipe", b =>
                 {
+                    b.Navigation("Categories");
+
+                    b.Navigation("Comments");
+
                     b.Navigation("Ingredients");
 
                     b.Navigation("Steps");

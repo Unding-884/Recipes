@@ -10,5 +10,5 @@ public record CreateRecipeCommand : IRequest<Either<RecipeException, Recipe>>
     public required string Description { get; init; }
     public required DifficultyLevel Difficulty { get; init; }
     public required int PreparationTime { get; init; }
-    public required Guid CategoryId { get; init; }
+    public required IReadOnlyList<Guid> Categories { get; init; }
 }

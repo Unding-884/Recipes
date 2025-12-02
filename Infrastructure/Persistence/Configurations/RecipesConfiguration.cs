@@ -14,10 +14,6 @@ public class RecipesConfiguration : IEntityTypeConfiguration<Recipe>
         builder.Property(x => x.Id)
             .HasConversion(x => x.Value, x => new RecipeId(x));
 
-        builder.Property(x => x.CategoryId)
-            .HasConversion(x => x.Value, x => new CategoryId(x))
-            .IsRequired();
-
         builder.Property(x => x.Title)
             .HasColumnType("varchar(255)")
             .IsRequired();
@@ -42,11 +38,6 @@ public class RecipesConfiguration : IEntityTypeConfiguration<Recipe>
         builder.Property(x => x.UpdatedAt)
             .HasConversion(new DateTimeUtcConverter());
 
-        builder.HasOne(x => x.Category)
-            .WithMany(x => x.Recipes)
-            .HasForeignKey(x => x.CategoryId)
-            .OnDelete(DeleteBehavior.Restrict);
-
         builder.HasMany(x => x.Ingredients)
             .WithOne(x => x.Recipe)
             .HasForeignKey(x => x.RecipeId)
@@ -58,6 +49,5 @@ public class RecipesConfiguration : IEntityTypeConfiguration<Recipe>
             .OnDelete(DeleteBehavior.Cascade);
 
         builder.HasIndex(x => x.Title);
-        builder.HasIndex(x => x.CategoryId);
     }
 }

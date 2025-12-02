@@ -28,10 +28,5 @@ public class CategoriesConfiguration : IEntityTypeConfiguration<Category>
 
         builder.Property(x => x.UpdatedAt)
             .HasConversion(new DateTimeUtcConverter());
-
-        builder.HasMany(x => x.Recipes)
-            .WithOne(x => x.Category)
-            .HasForeignKey(x => x.CategoryId)
-            .OnDelete(DeleteBehavior.Restrict);
     }
 }

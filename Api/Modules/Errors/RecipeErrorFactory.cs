@@ -13,6 +13,7 @@ public static class RecipeErrorFactory
             {
                 RecipeAlreadyExistException => StatusCodes.Status409Conflict,
                 RecipeNotFoundException => StatusCodes.Status404NotFound,
+                RecipeCategoriesNotFoundException => StatusCodes.Status404NotFound,
                 UnhandledRecipeException => StatusCodes.Status500InternalServerError,
                 _ => throw new NotImplementedException("Recipe error handler not implemented")
             }

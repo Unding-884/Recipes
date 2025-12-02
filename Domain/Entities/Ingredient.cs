@@ -10,17 +10,17 @@ public class Ingredient
     public Recipe? Recipe { get; private set; }
     public string Name { get; private set; }
     public string Quantity { get; private set; }
-
     public DateTime CreatedAt { get; private set; }
     public DateTime? UpdatedAt { get; private set; }
 
-    //private Ingredient()
-    //{
-    //    Id = null!;
-    //    RecipeId = null!;
-    //    Name = null!;
-    //    Quantity = null!;
-    //}
+    // for EF Core
+    private Ingredient()
+    {
+        Id = null!;
+        RecipeId = null!;
+        Name = null!;
+        Quantity = null!;
+    }
 
     private Ingredient(IngredientId id, RecipeId recipeId, string name, string quantity)
     {

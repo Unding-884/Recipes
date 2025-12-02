@@ -1,5 +1,4 @@
 using Domain.Entities;
-using Domain.Ids;
 using LanguageExt;
 using MediatR;
 
@@ -12,5 +11,5 @@ public class UpdateRecipeCommand : IRequest<Either<RecipeException, Recipe>>
     public string Description { get; set; } = string.Empty;
     public DifficultyLevel Difficulty { get; set; }
     public int PreparationTime { get; set; }
-    public CategoryId? CategoryId { get; set; }
+    public IReadOnlyList<Guid> Categories { get; set; } = new List<Guid>();
 }

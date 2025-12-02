@@ -9,7 +9,7 @@ public record RecipeDto(
     string Description,
     DifficultyLevel Difficulty,
     int PreparationTime,
-    CategoryId CategoryId,
+    IReadOnlyList<CategoryId> Categories,
     DateTime CreatedAt,
     DateTime? UpdatedAt)
 {
@@ -21,7 +21,7 @@ public record RecipeDto(
             recipe.Description,
             recipe.Difficulty,
             recipe.PreparationTime,
-            recipe.CategoryId,
+            recipe.Categories.Select(c => c.CategoryId).ToList(),
             recipe.CreatedAt,
             recipe.UpdatedAt);
     }

@@ -48,7 +48,8 @@ public class RecipeRepository(ApplicationDbContext context) : IRecipeRepository,
     public async Task<Option<Recipe>> GetByIdAsync(RecipeId id, CancellationToken cancellationToken)
     {
         var entity = await context.Recipes
-            .Include(x => x.Category)
+            .Include(x => x.Categories)
+                .ThenInclude(cr => cr.Category)
             .Include(x => x.Ingredients)
             .Include(x => x.Steps)
             .AsNoTracking()
@@ -61,7 +62,8 @@ public class RecipeRepository(ApplicationDbContext context) : IRecipeRepository,
     {
         var recipeId = new RecipeId(id);
         return await context.Recipes
-            .Include(x => x.Category)
+            .Include(x => x.Categories)
+                .ThenInclude(cr => cr.Category)
             .Include(x => x.Ingredients)
             .Include(x => x.Steps)
             .FirstOrDefaultAsync(x => x.Id == recipeId, cancellationToken);
@@ -70,7 +72,8 @@ public class RecipeRepository(ApplicationDbContext context) : IRecipeRepository,
     public async Task<IReadOnlyList<Recipe>> GetAllAsync(CancellationToken cancellationToken)
     {
         return await context.Recipes
-            .Include(x => x.Category)
+            .Include(x => x.Categories)
+                .ThenInclude(cr => cr.Category)
             .Include(x => x.Ingredients)
             .Include(x => x.Steps)
             .AsNoTracking()

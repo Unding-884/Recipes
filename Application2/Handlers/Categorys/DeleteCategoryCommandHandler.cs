@@ -11,7 +11,7 @@ namespace Application.Handlers;
 
 public class DeleteCategoryCommandHandler(
     ICategoryRepository categoryRepository,
-    IRecipeQueries recipeQueries) : IRequestHandler<DeleteCategoryCommand>
+    ICategoryRecipeQueries categoryRecipeQueries) : IRequestHandler<DeleteCategoryCommand>
 {
     public async Task Handle(
         DeleteCategoryCommand request,
@@ -20,49 +20,18 @@ public class DeleteCategoryCommandHandler(
         var categoryId = new CategoryId(request.Id.Value);
         var category = await categoryRepository.GetByIdAsync(categoryId, cancellationToken);
 
-        if(category.IsNone)
+        if (category.IsNone)
         {
             throw new CategoryNotFoundException(categoryId);
         }
+
+        var recipeCount = await categoryRecipeQueries.GetRecipeCountByCategoryIdAsync(categoryId, cancellationToken);
+        
+        if (recipeCount > 0)
+        {
+            throw new CategoryHasRelatedRecipesException(categoryId, recipeCount);
+        }
+
         await categoryRepository.DeleteAsync(categoryId.Value, cancellationToken);
-    }
-
-    private async Task<Either<CategoryException, Unit>> CheckRelatedRecipes(
-        Category category,
-        CancellationToken cancellationToken)
-    {
-        try
-        {
-            var recipes = await recipeQueries.GetAllAsync(cancellationToken);
-            var relatedRecipes = recipes.Where(r => r.CategoryId.Equals(category.Id)).ToList();
-
-            if (relatedRecipes.Any())
-            {
-                return new CategoryHasRelatedRecipesException(
-                    category.Id, 
-                    relatedRecipes.Count);
-            }
-
-            return Unit.Default;
-        }
-        catch (Exception exception)
-        {
-            return new UnhandledCategoryException(category.Id, exception);
-        }
-    }
-
-    private async Task<Either<CategoryException, Category>> DeleteEntity(
-        Category category,
-        CancellationToken cancellationToken)
-    {
-        try
-        {
-            await categoryRepository.DeleteAsync(category.Id.Value, cancellationToken);
-            return category;
-        }
-        catch (Exception exception)
-        {
-            return new UnhandledCategoryException(category.Id, exception);
-        }
     }
 }
